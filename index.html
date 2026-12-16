@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#06130f">
+  <title>Christmas in Motion — Gesture Tree</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="experience">
+    <header class="topbar">
+      <a class="brand" href="./"> <span class="brand-mark">✳</span> WINTER / LAB <span class="brand-line"></span> INTERACTIVE Nº 01</a>
+      <span class="top-note">A LITTLE MAGIC, IN YOUR HANDS</span>
+    </header>
+
+    <section class="hero">
+      <div class="copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> AN INTERACTIVE HOLIDAY EXPERIMENT</p>
+        <h1>Christmas<br><em>in motion.</em></h1>
+        <p class="intro">A tree made of light, shaped by your hands. Open your palm to let it bloom. Make a fist to bring the magic together.</p>
+        <div class="controls">
+          <button id="start-camera" class="primary-button">Enable camera <span>↗</span></button>
+          <button id="toggle-tree" class="text-button">Gather the tree <span>→</span></button>
+        </div>
+        <div class="gesture-guide">
+          <div class="gesture-item"><span class="gesture-icon">✋</span><span><b>OPEN PALM</b><small>Scatter the particles</small></span></div>
+          <div class="gesture-item"><span class="gesture-icon">✊</span><span><b>CLOSED FIST</b><small>Gather the tree</small></span></div>
+          <div class="gesture-item"><span class="gesture-icon">↔</span><span><b>MOVE HAND</b><small>Turn the scene</small></span></div>
+        </div>
+        <p class="privacy">Your camera feed is processed locally in your browser and is not recorded.</p>
+      </div>
+
+      <div class="scene-wrap">
+        <div class="scene-label"><span class="live-dot"></span><span id="scene-status">THE TREE IS WAITING</span></div>
+        <div id="scene" aria-label="Interactive 3D particle Christmas tree"></div>
+        <div class="scene-caption"><span>FIG. 01</span><span>2600 POINTS · ONE CHRISTMAS TREE</span></div>
+        <div class="corner corner-tl"></div><div class="corner corner-br"></div>
+      </div>
+    </section>
+    <footer><span>MADE FOR A MOMENT OF WONDER</span><span>HAPPY HOLIDAYS <b>✳</b></span></footer>
+    <video id="camera" autoplay playsinline muted></video>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
