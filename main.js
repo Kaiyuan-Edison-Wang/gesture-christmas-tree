@@ -55,25 +55,41 @@ geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
 const material=new THREE.PointsMaterial({size:.027,vertexColors:true,transparent:true,opacity:.92,depthWrite:false,blending:THREE.AdditiveBlending});
 treeGroup.add(new THREE.Points(geometry,material));
 
-function addSphere(radius,color,x,y,z){
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,16,12),new THREE.MeshStandardMaterial({color,metalness:.65,roughness:.28,emissive:color,emissiveIntensity:.12}));
-  mesh.position.set(x,y,z);treeGroup.add(mesh);
-}
+// Decorative baubles share the same gather/scatter motion as the green particles.
+const baubles=[];
+const baubleGeometry=new THREE.SphereGeometry(1,16,12);
 for(let i=0;i<34;i++){
   const t=.08+Math.random()*.82;
   const y=-2.2+t*4.5;
   const radius=(1-t)*1.48;
   const a=Math.random()*Math.PI*2;
-  addSphere(.035+Math.random()*.035,Math.random()>.5?0xd8bd7a:0xb85f42,Math.cos(a)*radius,y,Math.sin(a)*radius);
+  const treeTarget=new THREE.Vector3(Math.cos(a)*radius,y,Math.sin(a)*radius);
+  const spread=2.0+Math.random()*2.5,cloudAngle=Math.random()*Math.PI*2;
+  const cloudTarget=new THREE.Vector3(
+    Math.cos(cloudAngle)*spread+(Math.random()-.5)*1.5,
+    (Math.random()-.5)*5.6,
+    Math.sin(cloudAngle)*spread+(Math.random()-.5)*1.8
+  );
+  const color=Math.random()>.5?0xd8bd7a:0xb85f42;
+  const size=.035+Math.random()*.035;
+  const mesh=new THREE.Mesh(baubleGeometry,new THREE.MeshStandardMaterial({color,metalness:.65,roughness:.28,emissive:color,emissiveIntensity:.12}));
+  mesh.scale.setScalar(size);
+  mesh.position.copy(treeTarget);
+  treeGroup.add(mesh);
+  baubles.push({mesh,treeTarget,cloudTarget});
 }
-// Delicate spiral garland
+
+// A top-to-bottom spiral garland. Its draw range animates with the tree state.
 const spiral=[];
 for(let i=0;i<=420;i++){
-  const t=i/420,y=-2.18+t*4.42,r=(1-t)*1.49+.035,a=t*Math.PI*8.5;
+  const t=i/420,y=2.24-t*4.42,r=t*1.49+.035,a=t*Math.PI*8.5;
   spiral.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));
 }
-const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiral),420,.009,5,false),new THREE.MeshBasicMaterial({color:0xd5b56e,transparent:true,opacity:.8}));
+const garlandGeometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiral),420,.009,5,false);
+const garland=new THREE.Mesh(garlandGeometry,new THREE.MeshBasicMaterial({color:0xd5b56e,transparent:true,opacity:.9}));
+garlandGeometry.setDrawRange(0,0);
 treeGroup.add(garland);
+let garlandProgress=0;
 // Star topper
 const starShape=new THREE.Shape();
 for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2===0?.22:.095;const x=Math.cos(a)*r,y=Math.sin(a)*r;i===0?starShape.moveTo(x,y):starShape.lineTo(x,y);}
@@ -142,6 +158,20 @@ function animate(){
   const target=isGathered?treePositions:cloudPositions;
   for(let i=0;i<p.length;i++)p[i]+=(target[i]-p[i])*(1-Math.exp(-delta*2.5));
   geometry.attributes.position.needsUpdate=true;
+
+  // Move every bauble between its matching tree and cloud positions.
+  for(const bauble of baubles){
+    const destination=isGathered?bauble.treeTarget:bauble.cloudTarget;
+    bauble.mesh.position.lerp(destination,1-Math.exp(-delta*2.5));
+  }
+
+  // Reveal or erase the spiral from its top endpoint down to its base.
+  const targetGarlandProgress=isGathered?1:0;
+  garlandProgress+=(targetGarlandProgress-garlandProgress)*(1-Math.exp(-delta*1.35));
+  const totalIndices=garlandGeometry.index.count;
+  const visibleIndices=Math.floor(totalIndices*garlandProgress/3)*3;
+  garlandGeometry.setDrawRange(0,visibleIndices);
+
   currentRotation+=(targetRotation-currentRotation)*(1-Math.exp(-delta*3));
   treeGroup.rotation.y=currentRotation+Math.sin(performance.now()*.00025)*.045;
   star.rotation.y+=delta*.5;
